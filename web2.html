@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceNote</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(120, 200, 180, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(150, 220, 200, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(100, 180, 160, 0.3) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .blur-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.6;
+        }
+
+        .blur-circle:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            top: 20%;
+            right: 15%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .blur-circle:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.08);
+            top: 60%;
+            right: 40%;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 300;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 400;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .signup-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .signup-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero {
+            padding: 100px 50px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero-content {
+            max-width: 600px;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 200;
+            color: white;
+            line-height: 1.1;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: slideUp 1s ease-out 0.3s forwards;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: slideUp 1s ease-out 0.6s forwards;
+        }
+
+        .cta-section {
+            display: flex;
+            gap: 20px;
+            opacity: 0;
+            animation: slideUp 1s ease-out 0.9s forwards;
+        }
+
+        .cta-btn {
+            padding: 15px 35px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-primary {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .cta-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .cta-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .cta-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .features {
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            animation: slideLeft 1s ease-out 1.2s forwards;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            width: 280px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateX(-10px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .feature-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @keyframes slideLeft {
+            from {
+                opacity: 0;
+                transform: translateY(-50%) translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(-50%) translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .nav-links {
+                gap: 20px;
+            }
+
+            .hero {
+                padding: 50px 20px;
+                text-align: center;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .features {
+                position: static;
+                right: auto;
+                top: auto;
+                transform: none;
+                margin-top: 50px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .cta-section {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+    <style>
+        /* Converter section */
+        #converter {
+            max-width: 1200px;
+            margin: 40px auto 80px;
+            padding: 0 50px;
+            display: none;
+        }
+        #converter.open { display: block; }
+        .converter-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            padding: 24px;
+            color: #fff;
+        }
+        .converter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .converter-title {
+            font-size: 22px;
+            font-weight: 600;
+        }
+        .rec-controls {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.16);
+            color: #fff;
+            cursor: pointer;
+            transition: transform .2s ease, background .2s ease;
+        }
+        .btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.22); }
+        .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+        .btn.primary { background: #ffffff; color: #5c6ae6; border-color: #ffffff; }
+        .status {
+            font-size: 12px;
+            opacity: .85;
+        }
+        .transcript {
+            width: 100%;
+            min-height: 160px;
+            margin-top: 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(0,0,0,0.15);
+            color: #fff;
+            padding: 14px;
+            font-size: 14px;
+            resize: vertical;
+        }
+        .converter-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.12);
+            font-size: 12px;
+            color: #fff;
+        }
+        @media (max-width: 768px) {
+            #converter { padding: 0 20px; }
+        }
+        /* Button spacing inside feature card */
+        .feature-card .btn { margin-top: 12px; }
+        .feature-card.clickable { cursor: pointer; }
+        /* Download library */
+        #download {
+            max-width: 1200px;
+            margin: 0 auto 120px;
+            padding: 0 50px;
+        }
+        .download-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            padding: 24px;
+            color: #fff;
+        }
+        .download-header { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+        .download-sub { font-size: 13px; opacity: .85; margin-bottom: 18px; }
+        .dropzone {
+            border: 2px dashed rgba(255,255,255,0.35);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+            background: rgba(255,255,255,0.06);
+            font-size: 13px;
+            opacity: .95;
+            transition: background .2s ease, border-color .2s ease;
+            margin-bottom: 16px;
+        }
+        .dropzone.dragover { background: rgba(255,255,255,0.12); border-color: #ffffff; }
+        .gallery-title { font-size: 16px; font-weight: 600; margin: 12px 0; opacity: .95; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        .note-card {
+            background: rgba(0,0,0,0.18);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .note-name { font-weight: 600; font-size: 14px; }
+        .note-meta { font-size: 12px; opacity: .8; }
+        .note-actions { display: flex; gap: 8px; margin-top: 6px; }
+        .btn.small { padding: 8px 10px; border-radius: 10px; font-size: 12px; }
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 24px;
+            border: 1px dashed rgba(255,255,255,0.25);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.06);
+            font-size: 13px;
+            opacity: .9;
+        }
+        @media (max-width: 992px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) {
+            #download { padding: 0 20px; }
+            .gallery-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+    <script>
+        // Smooth scrolling for navigation links
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    const href = this.getAttribute('href');
+                    if (!href) return;
+                    const target = document.querySelector(href);
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        });
+
+        // Parallax effect for blur circles
+        window.addEventListener('mousemove', (e) => {
+            const circles = document.querySelectorAll('.blur-circle');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+
+            circles.forEach((circle, index) => {
+                const speed = (index + 1) * 0.5;
+                const xPos = (x - 0.5) * speed * 50;
+                const yPos = (y - 0.5) * speed * 50;
+                circle.style.transform = 'translate(${xPos}px, ${yPos}px)';
+            });
+        });
+
+        // Add interactive hover effects
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.feature-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(-10px) scale(1.05)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0) scale(1)';
+                });
+            });
+        });
+
+        // Typing effect for the main heading
+        function typeWriter(element, text, speed = 100) {
+            let i = 0;
+            element.innerHTML = '';
+            element.style.opacity = '1';
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // Initialize typing effect after page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const heading = document.querySelector('.hero h1');
+                if (heading) {
+                    typeWriter(heading, 'TOOL FOR\nDEVELOPERS', 80);
+                }
+            }, 500);
+        });
+
+        // Add scroll-triggered animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.feature-card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+
+        // Open converter when clicking the Voice to Text feature card
+        document.addEventListener('DOMContentLoaded', () => {
+            const converter = document.getElementById('converter');
+            const voiceCard = document.getElementById('feature-voice');
+            if (voiceCard && converter) {
+                voiceCard.addEventListener('click', () => {
+                    converter.classList.add('open');
+                    converter.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
+        });
+
+        // Converter: Web Speech API (frontend-only)
+        document.addEventListener('DOMContentLoaded', () => {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+            const startBtn = document.getElementById('btn-start');
+            const stopBtn = document.getElementById('btn-stop');
+            const statusEl = document.getElementById('conv-status');
+            const transcriptEl = document.getElementById('transcript');
+            const supportBadge = document.getElementById('support-badge');
+            const copyBtn = document.getElementById('btn-copy');
+            const downloadBtn = document.getElementById('btn-download');
+
+            if (recognition) {
+                supportBadge.textContent = 'Web Speech: supported';
+                supportBadge.style.background = 'rgba(46, 204, 113, 0.25)';
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                try { recognition.lang = navigator.language || 'en-US'; } catch (e) {}
+
+                let isRecording = false;
+
+                recognition.onstart = () => {
+                    statusEl.textContent = 'Listening… (speak now)';
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    isRecording = true;
+                };
+                recognition.onend = () => {
+                    statusEl.textContent = 'Stopped';
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    isRecording = false;
+                };
+                recognition.onerror = (e) => {
+                    statusEl.textContent = 'Error: ${e.error || "unknown"}';
+                };
+                recognition.onresult = (event) => {
+                    let finalText = '';
+                    let interimText = '';
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const res = event.results[i];
+                        if (res.isFinal) {
+                            finalText += res[0].transcript;
+                        } else {
+                            interimText += res[0].transcript;
+                        }
+                    }
+                    const current = transcriptEl.value;
+                    transcriptEl.value = current.replace(/\s*$/, '') + (finalText ? (current ? ' ' : '') + finalText : '') + (interimText ? (finalText || current ? ' ' : '') + interimText : '');
+                };
+
+                startBtn.addEventListener('click', () => {
+                    if (!isRecording) {
+                        try { recognition.start(); } catch (_) {}
+                    }
+                });
+                stopBtn.addEventListener('click', () => {
+                    if (isRecording) {
+                        try { recognition.stop(); } catch (_) {}
+                    }
+                });
+            } else {
+                supportBadge.textContent = 'Web Speech: not supported';
+                supportBadge.style.background = 'rgba(231, 76, 60, 0.25)';
+                statusEl.textContent = 'Your browser does not support on-device speech recognition.';
+                if (startBtn) startBtn.disabled = true;
+                if (stopBtn) stopBtn.disabled = true;
+            }
+
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(transcriptEl.value);
+                    statusEl.textContent = 'Copied to clipboard';
+                } catch (_) {
+                    statusEl.textContent = 'Copy failed';
+                }
+            });
+
+            downloadBtn.addEventListener('click', () => {
+                const blob = new Blob([transcriptEl.value], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'transcript.txt';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                statusEl.textContent = 'Downloaded transcript.txt';
+            });
+        });
+
+        // Downloads: drag & drop and client-side preview
+        document.addEventListener('DOMContentLoaded', () => {
+            const drop = document.getElementById('drop-speeches');
+            const grid = document.getElementById('lib-speeches');
+            if (!drop || !grid) return;
+
+            function ensureNotEmpty() {
+                const empty = grid.querySelector('.empty-state');
+                if (empty) empty.remove();
+            }
+
+            function addAudioItem(file, url) {
+                ensureNotEmpty();
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                const name = document.createElement('div');
+                name.className = 'note-name';
+                name.textContent = file.name || 'audio';
+                const meta = document.createElement('div');
+                meta.className = 'note-meta';
+                meta.textContent = '${(file.size/1024/1024).toFixed(2)} MB • ${new Date().toLocaleDateString()}';
+                const actions = document.createElement('div');
+                actions.className = 'note-actions';
+
+                const audio = document.createElement('audio');
+                audio.src = url;
+                audio.controls = true;
+                audio.style.width = '100%';
+
+                const btnDownload = document.createElement('button');
+                btnDownload.className = 'btn small';
+                btnDownload.textContent = 'Download';
+                btnDownload.addEventListener('click', () => {
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = file.name || 'audio';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                });
+
+                const btnDelete = document.createElement('button');
+                btnDelete.className = 'btn small';
+                btnDelete.textContent = 'Delete';
+                btnDelete.addEventListener('click', () => {
+                    card.remove();
+                    // If grid becomes empty, show empty state again
+                    if (!grid.querySelector('.note-card')) {
+                        const empty = document.createElement('div');
+                        empty.className = 'empty-state';
+                        empty.textContent = 'No assistant speeches yet.';
+                        grid.appendChild(empty);
+                    }
+                });
+
+                actions.appendChild(btnDownload);
+                actions.appendChild(btnDelete);
+
+                card.appendChild(name);
+                card.appendChild(meta);
+                card.appendChild(audio);
+                card.appendChild(actions);
+                grid.appendChild(card);
+            }
+
+            ['dragenter','dragover'].forEach(evt => {
+                drop.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    drop.classList.add('dragover');
+                });
+            });
+            ;['dragleave','drop'].forEach(evt => {
+                drop.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    drop.classList.remove('dragover');
+                });
+            });
+            drop.addEventListener('drop', (e) => {
+                const files = Array.from(e.dataTransfer?.files || []);
+                files.forEach(file => {
+                    if (/\.(mp3|wav|m4a|ogg)$/i.test(file.name)) {
+                        const url = URL.createObjectURL(file);
+                        addAudioItem(file, url);
+                    }
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+    <div class="background-overlay"></div>
+    <div class="blur-circle"></div>
+    <div class="blur-circle"></div>
+
+    <nav>
+        <div class="logo">VoiceNote</div>
+        <ul class="nav-links">
+            <li><a href="#converter">Converter</a></li>
+            <li><a href="#assistant">Assistant</a></li>
+            <li><a href="#download">Download</a></li>
+            <li><a href="#about">About us</a></li>
+        </ul>
+        <a href="#signup" class="signup-btn">SIGNUP</a>
+    </nav>
+
+    <main class="hero">
+        <div class="hero-content">
+            <h1>TOOL FOR<br>DEVELOPERS</h1>
+            <p class="hero-subtitle">This webpage is really help in many ways. Its really exciting to create webpage.</p>
+            <div class="cta-section">
+                <a href="#start" class="cta-btn cta-primary">Get Started</a>
+                <a href="#learn" class="cta-btn cta-secondary">Learn More</a>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card clickable" id="feature-voice">
+                <div class="feature-icon">🎤</div>
+                <div class="feature-title">Voice to Text</div>
+                <div class="feature-desc">Convert your voice recordings to accurate text with advanced AI technology.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <div class="feature-title">AI Assistant</div>
+                <div class="feature-desc">Get intelligent assistance for your development projects and tasks.</div>
+            </div>
+        </div>
+    </main>
+
+    <section id="converter">
+        <div class="converter-card">
+            <div class="converter-header">
+                <div>
+                    <div class="converter-title">Converter — Voice to Text (on-device)</div>
+                    <div class="status" id="conv-status">Idle</div>
+                </div>
+                <div class="rec-controls">
+                    <button id="btn-start" class="btn primary">Start Recording 🎙</button>
+                    <button id="btn-stop" class="btn" disabled>Stop ⏹</button>
+                </div>
+            </div>
+            <textarea id="transcript" class="transcript" placeholder="Your transcript will appear here..."></textarea>
+            <div class="converter-actions">
+                <button id="btn-copy" class="btn">Copy</button>
+                <button id="btn-download" class="btn">Download .txt</button>
+                <span class="badge" id="support-badge">Web Speech: checking…</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="download">
+        <div class="download-card">
+            <div class="download-header">Downloads Library</div>
+            <div class="download-sub">Assistant speeches and Text-to-Voice notes will appear here.</div>
+
+            <div class="gallery-section">
+                <div class="dropzone" id="drop-speeches">Drop audio files here (mp3, wav, m4a)…</div>
+                <div class="gallery-title">Assistant Speeches</div>
+                <div class="gallery-grid" id="lib-speeches">
+                    <div class="empty-state">No assistant speeches yet.</div>
+                    <!-- Example preview item -->
+                    <!-- <div class="note-card">
+                        <div class="note-name">meeting-summary-2025-08-26.mp3</div>
+                        <div class="note-meta">2m 42s • 1.4 MB • Today</div>
+                        <div class="note-actions">
+                            <button class="btn small">Play</button>
+                            <button class="btn small">Download</button>
+                            <button class="btn small" disabled title="Coming soon">Delete</button>
+                        </div>
+                    </div> -->
+                </div>
+            </div>
+
+            <div class="gallery-section" style="margin-top:16px;">
+                <div class="gallery-title">Text-to-Voice Notes</div>
+                <div class="gallery-grid" id="lib-tts">
+                    <div class="empty-state">No text-to-voice notes yet.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
